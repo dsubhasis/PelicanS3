@@ -1,0 +1,84 @@
+# Build a universal (Apple Silicon + Intel) DMG and attach it to a draft GitHub release.
+#
+# Trigger: push a tag like v0.2.0 (or run it by hand from the Actions tab).
+#
+# Signing and notarization are optional. Without these repository secrets the app is ad-hoc
+# signed, and users must right-click → Open (or remove the quarantine flag) the first time.
+#   APPLE_CERTIFICATE           base64 of a "Developer ID Application" .p12
+#   APPLE_CERTIFICATE_PASSWORD  password of that .p12
+#   APPLE_SIGNING_IDENTITY      e.g. "Developer ID Application: Your Name (TEAMID)"
+#   APPLE_ID                    Apple ID email used for notarization
+#   APPLE_PASSWORD              app-specific password for that Apple ID
+#   APPLE_TEAM_ID               10-character team ID
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    env:
+      HAS_SIGNING: ${{ secrets.APPLE_CERTIFICATE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Build (signed and notarized)
+        if: env.HAS_SIGNING == 'true'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          args: --target universal-apple-darwin
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: Pelican for macOS ${{ github.ref_name }}
+          releaseBody: Download the .dmg below, open it and drag Pelican into Applications.
+          releaseDraft: true
+
+      - name: Build (ad-hoc signed)
+        if: env.HAS_SIGNING != 'true'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: --target universal-apple-darwin
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: Pelican for macOS ${{ github.ref_name }}
+          releaseBody: |
+            Download the .dmg below, open it and drag Pelican into Applications.
+
+            This build is not notarized. The first time, right-click Pelican → Open, or run
+            `xattr -dr com.apple.quarantine /Applications/Pelican.app`.
+          releaseDraft: true
+
+      - name: Keep the DMG as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pelican-macos-universal
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg

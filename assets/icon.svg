@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fb3ff"/>
+      <stop offset="1" stop-color="#0b3b8f"/>
+    </linearGradient>
+    <linearGradient id="beak" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb12b"/>
+      <stop offset="1" stop-color="#ff8a00"/>
+    </linearGradient>
+    <clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <g clip-path="url(#sq)">
+    <!-- neck and body -->
+    <path d="M232 924 C 236 760 300 640 368 520 C 382 494 392 470 398 448 L 486 470 C 470 560 452 640 470 720 C 486 800 560 860 640 924 Z" fill="#ffffff"/>
+    <!-- head -->
+    <circle cx="444" cy="402" r="98" fill="#ffffff"/>
+    <!-- pouch -->
+    <path d="M500 448 L 818 470 C 736 566 616 606 528 572 C 492 556 482 506 500 448 Z" fill="#ffc861"/>
+    <!-- upper bill -->
+    <path d="M498 356 L 826 456 C 840 462 836 476 820 476 L 500 450 Z" fill="url(#beak)"/>
+    <!-- eye -->
+    <circle cx="462" cy="384" r="16" fill="#0b1f3a"/>
+    <circle cx="467" cy="379" r="5" fill="#ffffff"/>
+    <!-- water / data flow -->
+    <path d="M100 780 C 230 740 330 820 460 780 S 690 740 820 780 S 924 800 924 800 V 924 H 100 Z" fill="#ffffff" opacity="0.22"/>
+    <path d="M100 840 C 230 800 330 880 460 840 S 690 800 820 840 S 924 860 924 860 V 924 H 100 Z" fill="#ffffff" opacity="0.28"/>
+  </g>
+</svg>

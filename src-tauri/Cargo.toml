@@ -1,0 +1,31 @@
+[package]
+name = "pelican-mac"
+version = "0.1.0"
+description = "Pelican / OSDF data browser for macOS"
+authors = ["Pelican for macOS contributors"]
+license = "Apache-2.0"
+edition = "2024"
+rust-version = "1.92"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.13.0", features = [] }
+tauri-plugin-log = "2"
+tauri-plugin-opener = "2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "http2", "stream"] }
+keyring = { version = "3", features = ["apple-native"] }
+tokio = { version = "1", features = ["time", "fs", "io-util"] }
+object_store = { version = "0.14", default-features = false, features = ["aws"] }
+bytes = "1"
+futures-util = "0.3"
